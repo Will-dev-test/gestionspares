@@ -1,0 +1,99 @@
+1. users
+- id
+- firstname (limité à 60 caractères)
+- lastname (limité à 60 caractères)
+- email
+- password
+- role — enum : admin, manager, storekeeper, technician (détermine les droits d'accès)
+- is_active — boolean
+- timestamps
+
+2. categories
+- id
+- category_name (unique, limité à 50 caractères)
+- is_active — boolean
+- timestamps
+
+3. sites
+(Un site peut être associé à plusieurs demandes ; une demande provient d'un seul site)
+- id
+- site_name (unique, limité à 50 caractères)
+- is_active — boolean
+- timestamps
+
+4. sources
+(Une source peut être associée à plusieurs approvisionnements ; un approvisionnement provient d'une seule source)
+- id
+- source_name (unique, limité à 50 caractères)
+- is_active — boolean
+- timestamps
+
+5. spares (matériel)
+(Un spare appartient à une catégorie ; une catégorie regroupe plusieurs spares)
+- id
+- reference (limité à 50 caractères)
+- spare_name (limité à 100 caractères)
+- category_id (catégorie à laquelle appartient la pièce)
+- has_serial — boolean (true = chaque unité est suivie par numéro de série ; false = suivi par quantité)
+- unit (unité de mesure : pièce, mètre, litre… — par défaut : "pièce")
+- description — nullable
+- min_quantity (seuil d'alerte : une notification est déclenchée quand le stock bon état passe en dessous.par défaut 10)
+- is_active — boolean
+- timestamps
+
+6. locations
+- id
+- location_name (limité à 10 caractères)
+- is_active — boolean
+- timestamps
+
+7. stock
+(Un spare peut avoir plusieurs lignes de stock selon les emplacements et les numéros de série ; une ligne de stock appartient à un seul spare et un seul emplacement)
+- id
+- spare_id → FK spares (la pièce concernée)
+- location_id → FK locations (l'emplacement où est stockée la pièce)
+- serial_number — nullable (renseigné uniquement si has_serial = true ; chaque unité sérialisée a sa propre ligne)
+- condition — nullable, enum : good, defective (état de l'unité, utilisé uniquement si has_serial = true)
+- quantity_good — nullable (nombre d'unités en bon état, utilisé uniquement si has_serial = false)
+- quantity_defective — nullable (nombre d'unités défectueuses, utilisé uniquement si has_serial = false)
+- timestamps
+
+8. supplies
+(Un spare peut avoir plusieurs approvisionnements ; un approvisionnement concerne un seul spare, un seul emplacement et une seule source)
+- id
+- spare_id → FK spares (la pièce approvisionnée)
+- location_id → FK locations (l'emplacement de destination)
+- source_id → FK sources (d'où provient la pièce)
+- serial_number — nullable (numéro de série de l'unité entrante, si sérialisé)
+- condition — nullable, enum : good, defective (état de l'unité entrante, si sérialisé)
+- quantity_good — nullable (quantité en bon état entrante, si non sérialisé)
+- quantity_defective — nullable (quantité défectueuse entrante, si non sérialisé)
+- supplied_at (date-heure effective de l'entrée en stock)
+- created_by → FK users (magasinier qui a enregistré l'entrée)
+- timestamps
+
+9. requests
+(Un technicien peut créer plusieurs demandes ; une demande appartient à un seul technicien et concerne un seul site)
+- id
+- requested_by → FK users (technicien qui crée la demande)
+- site_id → FK sites (site pour lequel les pièces sont demandées)
+- reason (motif de la demande, renseigné par le technicien)
+- status — enum : pending, partially_approved, approved, rejected (état courant de la demande)
+- reviewed_by → FK users, nullable (manager qui a traité la demande)
+- reviewed_at — nullable (date-heure à laquelle le manager a rendu sa décision)
+- dispatched_by → FK users, nullable (magasinier qui a physiquement sorti les pièces)
+- dispatched_at — nullable (date-heure de la sortie physique des pièces du magasin)
+- notes - nullable (remarques libres du technicien sur la demande)
+- timestamps
+
+10. request_items
+(Une demande contient plusieurs lignes ; chaque ligne appartient à une seule demande et concerne un seul spare — cette table suit le cycle complet : demande → validation manager → sortie magasinier → réception technicien)
+- id
+- request_id → FK requests (demande à laquelle appartient cette ligne)
+- spare_id → FK spares (pièce demandée)
+- quantity_requested (quantité demandée par le technicien)
+- quantity_approved — nullable (quantité validée par le manager, peut être inférieure à quantity_requested)
+- quantity_dispatched — nullable (quantité effectivement sortie par le magasinier, peut être inférieure à quantity_approved)
+- quantity_received — nullable (quantité confirmée reçue par le technicien)
+- received_at — nullable (date-heure à laquelle le technicien confirme avoir reçu les pièces)
+- timestamps

@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+    display: none !important;
+}
+
+@layer components {
+    .inventory-shell {
+        @apply min-h-screen bg-slate-50;
+    }
+
+    .inventory-sidebar {
+        @apply fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-gray-200 flex flex-col overflow-y-auto;
+    }
+
+    .inventory-sidebar-link {
+        @apply flex items-center gap-3 px-4 py-2.5 mx-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition;
+    }
+
+    .inventory-sidebar-link-active {
+        @apply bg-orange-100 text-orange-600;
+    }
+
+    .inventory-main {
+        @apply ml-64 flex-1 min-w-0 min-h-screen flex flex-col;
+    }
+
+    .inventory-content {
+        @apply flex-1 overflow-y-auto p-6;
+    }
+
+    .inventory-topbar {
+        @apply shrink-0 sticky top-0 z-20 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between;
+    }
+
+    .stat-card {
+        @apply rounded-2xl p-5 border border-transparent shadow-sm;
+    }
+
+    .stat-card-orange {
+        @apply bg-orange-50;
+    }
+
+    .stat-card-green {
+        @apply bg-emerald-50;
+    }
+
+    .stat-card-blue {
+        @apply bg-blue-50;
+    }
+
+    .stat-card-yellow {
+        @apply bg-yellow-50;
+    }
+
+    .inventory-card {
+        @apply bg-white rounded-2xl border border-gray-100 shadow-sm;
+    }
+
+    .btn-brand {
+        @apply inline-flex items-center px-4 py-2 bg-orange-500 text-white text-sm font-medium rounded-xl hover:bg-orange-600 transition;
+    }
+
+    .btn-outline {
+        @apply inline-flex items-center px-4 py-2 border border-gray-200 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-50 transition;
+    }
+
+    .badge-statut {
+        @apply inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium;
+    }
+}
